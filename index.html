@@ -1,0 +1,2661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>UnitVerse — Engineering Unit Converter Suite (Full-Stack 3-Tier)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+:root {
+      color-scheme: light;
+
+      /* Carbon Style Tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-hover: #0353e9;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared Semantic & Layout Tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+
+      /* Focused Tool Type Scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography Helpers */
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-display strong { font-weight: 600; }
+
+    .headline-section {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-section strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header Masthead */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-xs);
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: transparent;
+      border: 1px solid var(--outline-variant);
+      border-radius: 0;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-jump:hover {
+      background-color: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    /* Domain Navigation Tabs */
+    .domain-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+    .domain-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .domain-tab:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .domain-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+    .domain-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Primary Asymmetric Workspace Grid (7 + 5) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer-nested {
+      background-color: var(--surface-container-high);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+
+    /* Hero Output Readout */
+    .hero-readout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: start;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+    .hero-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+      word-break: break-word;
+    }
+    .hero-value .hero-unit {
+      font-size: 0.62em;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .hero-subline {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-lg);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: transparent;
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-danger-outline {
+      background-color: transparent;
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .btn-danger-outline:hover {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+    .btn[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Two-Way Converter Console */
+    .converter-wrapper {
+      container-type: inline-size;
+    }
+    .two-way-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-lg);
+    }
+    .field-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .carbon-input, .carbon-select {
+      width: 100%;
+      min-height: 44px;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-xs) var(--space-md);
+      color: var(--on-surface);
+      font-size: 1rem;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .carbon-input-mono {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 400;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-input:focus, .carbon-select:focus {
+      box-shadow: inset 0 -2px 0 0 var(--primary);
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+    .carbon-input.is-invalid {
+      box-shadow: inset 0 -2px 0 0 var(--error);
+    }
+    .field-error {
+      font-size: var(--label-size);
+      color: var(--error);
+      min-height: 1.125rem;
+      margin: 0;
+    }
+
+    .swap-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 1.35rem;
+    }
+    .btn-swap {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+    }
+    .btn-swap:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background-color: var(--background);
+    }
+
+    @container (max-width: 560px) {
+      .two-way-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .swap-col {
+        padding-bottom: 0;
+        justify-content: flex-start;
+      }
+      .hero-readout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Controls & Precision Strip */
+    .controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      justify-content: space-between;
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .precision-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .carbon-select-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .toggle-btn[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Quick Benchmark Presets */
+    .presets-section {
+      margin-bottom: var(--space-md);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-chip:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Shareable Snippet & Transfer Formula */
+    .snippet-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+    .snippet-code {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      word-break: break-word;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .formula-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+    }
+    .formula-expr {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Currency Note */
+    .fx-notice {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      margin-top: var(--space-md);
+      background-color: var(--background);
+      border-left: 3px solid var(--primary);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Right Column Stack */
+    .side-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+
+    /* All-Units Simultaneous Matrix */
+    .matrix-list {
+      display: grid;
+      gap: 0;
+      border-top: var(--rule);
+    }
+    .matrix-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-sm);
+      background: transparent;
+      border: 0;
+      border-bottom: var(--rule);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .matrix-row:nth-child(even) {
+      background-color: var(--background);
+    }
+    .matrix-row:hover {
+      background-color: var(--surface-container-high);
+    }
+    .matrix-row.is-target {
+      background-color: var(--primary-container);
+      border-left: 3px solid var(--primary);
+    }
+    .matrix-unit-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .matrix-unit-sym {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-left: var(--space-xs);
+    }
+    .matrix-val {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface);
+      text-align: right;
+    }
+
+    /* Calculation History & Audit Ledger */
+    .ledger-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .ledger-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .ledger-list {
+      display: grid;
+      gap: 0;
+      max-height: 420px;
+      overflow-y: auto;
+      border-top: var(--rule);
+    }
+    .ledger-item {
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule);
+    }
+    .ledger-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ledger-time {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .ledger-eq {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .ledger-item-actions {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .btn-inline:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-inline-danger {
+      color: var(--error);
+    }
+    .btn-inline-danger:hover {
+      border-color: var(--error);
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .empty-state {
+      padding: var(--space-lg) var(--space-md);
+      background-color: var(--background);
+      border: 1px dashed var(--outline);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Section Divider & Reference Module (Modules 1-2) */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--rule);
+    }
+    .section-head-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    /* Adaptive Card Grid for SI Constants */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .constant-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+      align-content: start;
+    }
+    .constant-card.is-highlighted {
+      border-bottom: var(--indicator);
+    }
+    .constant-val {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    /* Reference Table Toolbar & Mobile-First Sticky Table */
+    .ref-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .ref-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .ref-pill {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .ref-pill:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .ref-pill.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+      background-color: var(--surface-container);
+    }
+
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--rule);
+      background-color: var(--background);
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.875rem;
+    }
+    .ref-table th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    .ref-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: middle;
+    }
+    .ref-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container-low);
+    }
+    .ref-table tbody tr:hover {
+      background-color: var(--primary-container);
+    }
+    .ref-table .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      white-space: nowrap;
+    }
+    .ref-table .sticky-col {
+      position: sticky;
+      left: 0;
+      background-color: var(--background);
+      z-index: 2;
+      font-weight: 600;
+      border-right: var(--rule);
+    }
+    .ref-table thead .sticky-col {
+      background-color: var(--surface-container-high);
+      z-index: 3;
+    }
+    .ref-table tbody tr:nth-child(even) .sticky-col {
+      background-color: var(--surface-container-low);
+    }
+    .ref-table tbody tr:hover .sticky-col {
+      background-color: var(--primary-container);
+    }
+
+    /* Custom Formula Builder (Stretch Feature) */
+    .custom-lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .custom-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .custom-span-2 {
+      grid-column: 1 / -1;
+    }
+    .custom-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Inline Notification Strip */
+    .toast-banner {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      max-width: 420px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-left: 3px solid var(--tertiary);
+      box-shadow: var(--shadow-2);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .toast-banner.is-error {
+      border-left-color: var(--error);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: var(--space-lg) 0 var(--space-md);
+      border-top: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      justify-content: space-between;
+      align-items: center;
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+
+    /* Responsive Breakpoints (Mobile-First Media Queries) */
+    @media (max-width: 960px) {
+      .workspace-grid,
+      .custom-lab-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .masthead,
+      .section-head-row,
+      .ref-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .layer {
+        padding: var(--space-md);
+      }
+      .ledger-controls,
+      .custom-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .snippet-box {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .domain-tab {
+        padding: var(--space-sm) var(--space-sm);
+        font-size: 0.875rem;
+      }
+      .toast-banner {
+        left: var(--space-md);
+        right: var(--space-md);
+        bottom: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div>
+        <h1 class="headline-display"><strong>UnitVerse</strong> Engineering Unit Converter Suite</h1>
+        <div class="masthead-meta">
+          <span class="tag-pill">Offline Dimensional Engine</span>
+          <span class="tag-pill tag-neutral">6 Core Domains · 47 Units</span>
+          <span class="tag-pill tag-neutral">Modules 1–4 Complete</span>
+          <span class="tag-pill tag-neutral" id="backend-status-badge" style="font-weight:600;">Offline Engine</span>
+        </div>
+      </div>
+      <nav class="masthead-nav" aria-label="Workspace sections">
+        <a class="nav-jump" href="#converter-section">
+          <i data-lucide="calculator" aria-hidden="true" width="16" height="16"></i>
+          <span>Converter Console</span>
+        </a>
+        <a class="nav-jump" href="#reference-section">
+          <i data-lucide="table" aria-hidden="true" width="16" height="16"></i>
+          <span>Reference Tables</span>
+        </a>
+        <a class="nav-jump" href="#custom-lab-section">
+          <i data-lucide="sliders-horizontal" aria-hidden="true" width="16" height="16"></i>
+          <span>Custom Formulas</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Modules 3-4: Dynamic Multi-Domain Converter Console & History Ledger -->
+    <main id="converter-section">
+      <div class="domain-bar" role="tablist" aria-label="Physical and financial conversion domains" id="domain-tablist">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Left Primary Console -->
+        <section class="layer converter-wrapper" aria-labelledby="console-heading">
+          <div class="hero-readout">
+            <div>
+              <div class="mono-label" id="console-heading">Live Conversion Output · <span id="active-domain-label">Pressure</span></div>
+              <div class="hero-value" id="hero-output" aria-live="polite">1.0135 <span class="hero-unit">bar</span></div>
+              <p class="hero-subline" id="hero-equation">14.7 psi = 1.0135 bar · SI Base: 101,352.93 Pa</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="copyPrimaryResult()">
+                <i data-lucide="copy" aria-hidden="true" width="15" height="15"></i>
+                <span>Copy Result</span>
+              </button>
+              <button type="button" class="btn btn-primary btn-compact" onclick="copyShareSnippet()">
+                <i data-lucide="share-2" aria-hidden="true" width="15" height="15"></i>
+                <span>Copy Formula</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Two-Way Synchronized Inputs -->
+          <div class="two-way-grid">
+            <div class="field-stack">
+              <div class="field-group">
+                <label class="field-label" for="input-val-a">Source Value (Input A)</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="input-val-a"
+                  class="carbon-input carbon-input-mono"
+                  value="14.7"
+                  oninput="handleInputA(this.value)"
+                  autocomplete="off"
+                >
+                <p class="field-error" id="error-val-a" role="alert"></p>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="select-unit-a">Source Unit</label>
+                <select id="select-unit-a" class="carbon-select" onchange="handleUnitChange('a')"></select>
+              </div>
+            </div>
+
+            <div class="swap-col">
+              <button type="button" class="btn btn-swap" onclick="swapUnits()" title="Swap source and target units" aria-label="Swap source and target units">
+                <i data-lucide="arrow-left-right" aria-hidden="true" width="18" height="18"></i>
+              </button>
+            </div>
+
+            <div class="field-stack">
+              <div class="field-group">
+                <label class="field-label" for="input-val-b">Target Value (Two-Way Input B)</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="input-val-b"
+                  class="carbon-input carbon-input-mono"
+                  value="1.0135"
+                  oninput="handleInputB(this.value)"
+                  autocomplete="off"
+                >
+                <p class="field-error" id="error-val-b" role="alert"></p>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="select-unit-b">Target Unit</label>
+                <select id="select-unit-b" class="carbon-select" onchange="handleUnitChange('b')"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Precision, Scientific Notation & Manual Log -->
+          <div class="controls-strip">
+            <div class="controls-left">
+              <div class="precision-group">
+                <label class="field-label" for="select-precision">Decimal Precision</label>
+                <select id="select-precision" class="carbon-select carbon-select-compact" onchange="handlePrecisionChange(this.value)">
+                  <option value="auto" selected>Auto (Adaptive)</option>
+                  <option value="2">2 decimals</option>
+                  <option value="4">4 decimals</option>
+                  <option value="6">6 decimals</option>
+                  <option value="8">8 decimals</option>
+                </select>
+              </div>
+              <div class="precision-group">
+                <span class="field-label">Notation</span>
+                <button type="button" id="btn-sci-toggle" class="toggle-btn" aria-pressed="false" onclick="toggleScientificNotation()">
+                  <i data-lucide="superscript" aria-hidden="true" width="15" height="15"></i>
+                  <span>Sci Notation (1.0e+5)</span>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="logCurrentConversion(true)">
+              <i data-lucide="bookmark-plus" aria-hidden="true" width="15" height="15"></i>
+              <span>Log to Ledger</span>
+            </button>
+          </div>
+
+          <!-- Engineering Benchmark Presets -->
+          <div class="presets-section">
+            <div class="mono-label">Benchmark Presets · Click to Load</div>
+            <div class="preset-row" id="preset-row"></div>
+          </div>
+
+          <!-- Shareable Calculation Snippet -->
+          <div class="layer-nested snippet-box">
+            <div>
+              <div class="mono-label">Shareable Report Snippet</div>
+              <p class="snippet-code" id="share-snippet-text">14.7 psi = 1.0135 bar = 101,352.93 Pa = 1.0003 atm</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="copyShareSnippet()">
+              <i data-lucide="clipboard-check" aria-hidden="true" width="15" height="15"></i>
+              <span>Copy Snippet</span>
+            </button>
+          </div>
+
+          <!-- Exact Dimensional Transfer Note -->
+          <div class="formula-bar">
+            <span class="mono-label">Transfer Function</span>
+            <span class="formula-expr" id="transfer-formula-text">1 psi = 0.0689476 bar (via SI Pascal)</span>
+          </div>
+
+          <!-- Currency Offline Basis Note (Visible only on Currency domain) -->
+          <div class="fx-notice" id="currency-fx-notice" hidden>
+            <i data-lucide="info" aria-hidden="true" width="16" height="16"></i>
+            <span>Offline reference FX baseline (USD base, Nov 2026 calibration). Ideal for deterministic cost estimation without external network calls.</span>
+          </div>
+        </section>
+
+        <!-- Right Side Panel: All-Units Matrix + Persistent Audit Ledger -->
+        <aside class="side-stack">
+          <!-- Simultaneous All-Units Matrix -->
+          <section class="layer" aria-labelledby="matrix-heading">
+            <div class="panel-header">
+              <div>
+                <div class="mono-label" id="matrix-heading">Simultaneous Domain Matrix</div>
+                <p class="helper-text">Click any row to set Target Unit B</p>
+              </div>
+              <span class="tag-pill tag-neutral" id="matrix-source-badge">14.7 psi</span>
+            </div>
+            <div class="matrix-list" id="all-units-matrix"></div>
+          </section>
+
+          <!-- Calculation History & Audit Ledger -->
+          <section class="layer" aria-labelledby="ledger-heading">
+            <div class="panel-header">
+              <div>
+                <div class="mono-label" id="ledger-heading">Calculation History &amp; Audit Ledger</div>
+                <p class="helper-text"><span id="ledger-count">0</span> recorded equations · Auto-logs on input pause</p>
+              </div>
+            </div>
+
+            <div class="ledger-controls">
+              <div class="field-group">
+                <label class="field-label" for="ledger-filter-domain">Filter Domain</label>
+                <select id="ledger-filter-domain" class="carbon-select carbon-select-compact" onchange="renderLedger()">
+                  <option value="all">All Domains</option>
+                  <option value="length">Length</option>
+                  <option value="mass">Weight / Mass</option>
+                  <option value="temperature">Temperature</option>
+                  <option value="pressure">Pressure</option>
+                  <option value="energy">Energy</option>
+                  <option value="currency">Currency</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="ledger-search">Search Equations</label>
+                <input type="text" id="ledger-search" class="carbon-input" style="min-height:40px;" placeholder="e.g. psi, bar, 98.6" oninput="renderLedger()">
+              </div>
+            </div>
+
+            <div class="ledger-actions">
+              <button type="button" class="btn-inline" onclick="exportLedgerCSV()">
+                <i data-lucide="download" aria-hidden="true" width="14" height="14"></i>
+                <span>Export CSV</span>
+              </button>
+              <button type="button" class="btn-inline" onclick="loadSampleLogs()">
+                <i data-lucide="database" aria-hidden="true" width="14" height="14"></i>
+                <span>Load 15 Sample Logs</span>
+              </button>
+              <button type="button" class="btn-inline btn-inline-danger" id="btn-clear-ledger" onclick="clearLedger(this)">
+                <i data-lucide="trash-2" aria-hidden="true" width="14" height="14"></i>
+                <span>Clear Ledger</span>
+              </button>
+            </div>
+
+            <div id="ledger-container"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Modules 1-2: Static Quick-Reference Engineering Tables -->
+    <section id="reference-section" class="section-block" aria-labelledby="ref-heading">
+      <div class="section-head-row">
+        <div>
+          <div class="mono-label">Modules 1–2 · Dimensional Standards &amp; Lookup</div>
+          <h2 class="headline-section" id="ref-heading">Quick-Reference <strong>Engineering Tables</strong></h2>
+        </div>
+        <p class="helper-text">Standard scientific constants, SI base equivalents, and exact conversion multipliers across 47 units.</p>
+      </div>
+
+      <!-- Standard Benchmark Constants Grid (CSS Grid Auto-Fit) -->
+      <div class="card-grid" id="constants-grid"></div>
+
+      <!-- Filter Toolbar for Full Reference Table -->
+      <div class="ref-toolbar">
+        <div>
+          <div class="mono-label">Filter Reference Matrix</div>
+          <div class="ref-pills" id="ref-domain-pills" style="margin-top: var(--space-xs);"></div>
+        </div>
+        <div class="field-group" style="min-width: 240px;">
+          <label class="field-label" for="ref-search">Search Unit or Symbol</label>
+          <input type="text" id="ref-search" class="carbon-input" placeholder="e.g. Pascal, kWh, lb" oninput="renderReferenceTable()">
+        </div>
+      </div>
+
+      <!-- Responsive Scrollable Table with Sticky First Column -->
+      <div class="table-scroll-wrap" role="region" aria-label="Unit conversion constants table" tabindex="0">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th scope="col" class="sticky-col">Unit Name</th>
+              <th scope="col">Symbol</th>
+              <th scope="col">Domain</th>
+              <th scope="col">SI Base</th>
+              <th scope="col" class="num-col">Factor / Transfer Rule</th>
+              <th scope="col">Engineering Notes</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="reference-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Stretch Feature: Custom User Formula Builder -->
+    <section id="custom-lab-section" class="section-block" aria-labelledby="custom-lab-heading">
+      <div class="section-head-row">
+        <div>
+          <div class="mono-label">Custom Dimensional Lab · Persistent Equations</div>
+          <h2 class="headline-section" id="custom-lab-heading">Custom <strong>Formula Builder</strong></h2>
+        </div>
+        <p class="helper-text">Define linear engineering transfers (<span style="font-family:var(--font-label);">y = m·x + b</span>) for flow rates, gauge pressure, or thermal scaling.</p>
+      </div>
+
+      <div class="custom-lab-grid">
+        <!-- Create Formula Form -->
+        <form class="layer" onsubmit="saveCustomFormula(event)">
+          <h3 class="subhead" style="margin-bottom: var(--space-md);">Define New Conversion</h3>
+          <div class="custom-form-grid">
+            <div class="field-group custom-span-2">
+              <label class="field-label" for="cf-name">Formula Name</label>
+              <input type="text" id="cf-name" class="carbon-input" placeholder="e.g. Volumetric Flow Rate" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-from">Input Unit Label</label>
+              <input type="text" id="cf-from" class="carbon-input" placeholder="e.g. L/min" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-to">Output Unit Label</label>
+              <input type="text" id="cf-to" class="carbon-input" placeholder="e.g. m³/h" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-slope">Multiplier (m)</label>
+              <input type="number" step="any" id="cf-slope" class="carbon-input carbon-input-mono" value="0.06" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-offset">Offset (b)</label>
+              <input type="number" step="any" id="cf-offset" class="carbon-input carbon-input-mono" value="0" required>
+            </div>
+          </div>
+          <p class="field-error" id="cf-error" role="alert" style="margin-top: var(--space-xs);"></p>
+          <div style="margin-top: var(--space-md); display: flex; gap: var(--space-sm); align-items: center;">
+            <button type="submit" class="btn btn-primary btn-compact">
+              <i data-lucide="plus" aria-hidden="true" width="15" height="15"></i>
+              <span>Save Formula</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Saved Custom Formulas Evaluator -->
+        <div class="layer">
+          <div class="panel-header">
+            <div>
+              <div class="mono-label">Saved Custom Equations</div>
+              <p class="helper-text">Test any custom transfer formula live in real time</p>
+            </div>
+          </div>
+          <div id="custom-formulas-list" style="display: grid; gap: var(--space-md);"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>UnitVerse: Engineering Unit Converter Suite · Offline Dimensional Reference &amp; Calculation Workbench</span>
+      <span class="mono-label">SI 2019 Redefinition Constants · IEEE-754 Precision Mitigated</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true" width="18" height="18" id="toast-icon"></i>
+    <span id="toast-message">Copied to clipboard</span>
+  </div>
+
+  
+  <api-shim></api-shim>
+  <script>
+/**
+ * UnitVerse Core Dimensional & Conversion Engine
+ * Modules 1–4 Pure Domain Logic (Decoupled from DOM & Presentation)
+ * Compatible with Browser (Window), Node.js, and Test Runners
+ */
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.UnitVerseEngine = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const DOMAINS = {
+    length: {
+      id: 'length',
+      name: 'Length',
+      siBase: 'm',
+      siBaseName: 'meter',
+      isNonlinear: false,
+      defaultA: 'mi',
+      defaultB: 'km',
+      defaultVal: 1,
+      presets: [
+        { label: '1 mi → km', val: 1, a: 'mi', b: 'km' },
+        { label: '100 m → ft', val: 100, a: 'm', b: 'ft' },
+        { label: '12 in → cm', val: 12, a: 'in', b: 'cm' },
+        { label: '1 nmi → km', val: 1, a: 'nmi', b: 'km' }
+      ],
+      units: [
+        { id: 'm', name: 'Meter', symbol: 'm', factor: 1, note: 'SI base unit of length (speed of light definition)' },
+        { id: 'km', name: 'Kilometer', symbol: 'km', factor: 1000, note: 'Civil surveying & macro transport distance' },
+        { id: 'cm', name: 'Centimeter', symbol: 'cm', factor: 0.01, note: 'Architectural detailing & CGS unit' },
+        { id: 'mm', name: 'Millimeter', symbol: 'mm', factor: 0.001, note: 'ISO mechanical CAD & machining standard' },
+        { id: 'um', name: 'Micrometer', symbol: 'µm', factor: 1e-6, note: 'Tolerance metrology & semiconductor feature size' },
+        { id: 'in', name: 'Inch', symbol: 'in', factor: 0.0254, note: 'Exact international inch (25.4 mm)' },
+        { id: 'ft', name: 'Foot', symbol: 'ft', factor: 0.3048, note: 'Exact 12 international inches' },
+        { id: 'yd', name: 'Yard', symbol: 'yd', factor: 0.9144, note: 'Exact 3 feet' },
+        { id: 'mi', name: 'Statute Mile', symbol: 'mi', factor: 1609.344, note: 'Exact 5,280 international feet' },
+        { id: 'nmi', name: 'Nautical Mile', symbol: 'nmi', factor: 1852, note: '1 arcminute of latitude (aviation & marine)' }
+      ]
+    },
+    mass: {
+      id: 'mass',
+      name: 'Weight / Mass',
+      siBase: 'kg',
+      siBaseName: 'kilogram',
+      isNonlinear: false,
+      defaultA: 'kg',
+      defaultB: 'lb',
+      defaultVal: 50,
+      presets: [
+        { label: '50 kg → lb', val: 50, a: 'kg', b: 'lb' },
+        { label: '150 lb → kg', val: 150, a: 'lb', b: 'kg' },
+        { label: '16 oz → g', val: 16, a: 'oz', b: 'g' },
+        { label: '2.5 t → lb', val: 2.5, a: 't', b: 'lb' }
+      ],
+      units: [
+        { id: 'kg', name: 'Kilogram', symbol: 'kg', factor: 1, note: 'SI base unit of mass (Planck constant h)' },
+        { id: 'g', name: 'Gram', symbol: 'g', factor: 0.001, note: 'Laboratory stoichiometry & chemical mass' },
+        { id: 'mg', name: 'Milligram', symbol: 'mg', factor: 1e-6, note: 'Trace analytical & pharmaceutical dosing' },
+        { id: 't', name: 'Metric Tonne', symbol: 't', factor: 1000, note: 'Structural dead loads & freight tonnage' },
+        { id: 'lb', name: 'Pound (avdp)', symbol: 'lb', factor: 0.45359237, note: 'Exact international avoirdupois pound' },
+        { id: 'oz', name: 'Ounce (avdp)', symbol: 'oz', factor: 0.028349523125, note: '1/16 avoirdupois pound' },
+        { id: 'st', name: 'Stone', symbol: 'st', factor: 6.35029318, note: '14 avoirdupois pounds' },
+        { id: 'ton', name: 'US Short Ton', symbol: 'ton', factor: 907.18474, note: '2,000 avoirdupois pounds' }
+      ]
+    },
+    temperature: {
+      id: 'temperature',
+      name: 'Temperature',
+      siBase: 'K',
+      siBaseName: 'kelvin',
+      isNonlinear: true,
+      defaultA: 'F',
+      defaultB: 'C',
+      defaultVal: 98.6,
+      presets: [
+        { label: '98.6 °F → °C / K', val: 98.6, a: 'F', b: 'C' },
+        { label: '0 °C → °F / K', val: 0, a: 'C', b: 'F' },
+        { label: '100 °C → °F', val: 100, a: 'C', b: 'F' },
+        { label: '298.15 K → °C', val: 298.15, a: 'K', b: 'C' }
+      ],
+      units: [
+        {
+          id: 'C', name: 'Celsius', symbol: '°C',
+          toBase: function(v) { return v + 273.15; },
+          fromBase: function(k) { return k - 273.15; },
+          ruleText: 'T(K) = T(°C) + 273.15',
+          note: 'Zeroed at water freezing point (273.15 K)'
+        },
+        {
+          id: 'F', name: 'Fahrenheit', symbol: '°F',
+          toBase: function(v) { return (v - 32) * 5 / 9 + 273.15; },
+          fromBase: function(k) { return (k - 273.15) * 9 / 5 + 32; },
+          ruleText: 'T(K) = (T(°F) - 32) × 5/9 + 273.15',
+          note: 'US HVAC & clinical reference scale'
+        },
+        {
+          id: 'K', name: 'Kelvin', symbol: 'K',
+          toBase: function(v) { return v; },
+          fromBase: function(k) { return k; },
+          ruleText: 'SI Base (1 K = 1 °C interval)',
+          note: 'Absolute thermodynamic scale (0 K = absolute zero)'
+        },
+        {
+          id: 'R', name: 'Rankine', symbol: '°R',
+          toBase: function(v) { return v * 5 / 9; },
+          fromBase: function(k) { return k * 9 / 5; },
+          ruleText: 'T(K) = T(°R) × 5/9',
+          note: 'Engineering absolute Fahrenheit scale (0 °R = 0 K)'
+        }
+      ]
+    },
+    pressure: {
+      id: 'pressure',
+      name: 'Pressure',
+      siBase: 'Pa',
+      siBaseName: 'pascal',
+      isNonlinear: false,
+      defaultA: 'psi',
+      defaultB: 'bar',
+      defaultVal: 14.7,
+      presets: [
+        { label: '14.7 psi (1 atm) → bar', val: 14.7, a: 'psi', b: 'bar' },
+        { label: '1 bar → psi / kPa', val: 1, a: 'bar', b: 'psi' },
+        { label: '1 atm → Pa', val: 1, a: 'atm', b: 'Pa' },
+        { label: '760 mmHg → atm', val: 760, a: 'mmHg', b: 'atm' }
+      ],
+      units: [
+        { id: 'Pa', name: 'Pascal', symbol: 'Pa', factor: 1, note: 'SI base unit (1 N/m² = 1 kg·m⁻¹·s⁻²)' },
+        { id: 'kPa', name: 'Kilopascal', symbol: 'kPa', factor: 1000, note: 'HVAC ductwork, aerodynamics, soil pressure' },
+        { id: 'MPa', name: 'Megapascal', symbol: 'MPa', factor: 1e6, note: 'Structural steel yield strength & concrete test cylinders' },
+        { id: 'bar', name: 'Bar', symbol: 'bar', factor: 100000, note: 'Standard industrial hydraulics & pneumatic compressors' },
+        { id: 'mbar', name: 'Millibar / hPa', symbol: 'mbar', factor: 100, note: 'Meteorological barometric pressure tracking' },
+        { id: 'psi', name: 'Pound / sq inch', symbol: 'psi', factor: 6894.757293168, note: 'Pounds per square inch (ASME / ANSI piping standard)' },
+        { id: 'atm', name: 'Standard Atmosphere', symbol: 'atm', factor: 101325, note: 'Exact physical standard atmospheric pressure' },
+        { id: 'mmHg', name: 'Millimeter of Mercury', symbol: 'mmHg', factor: 133.322387415, note: 'Torr vacuum engineering & clinical blood pressure' }
+      ]
+    },
+    energy: {
+      id: 'energy',
+      name: 'Energy / Work',
+      siBase: 'J',
+      siBaseName: 'joule',
+      isNonlinear: false,
+      defaultA: 'kWh',
+      defaultB: 'MJ',
+      defaultVal: 1,
+      presets: [
+        { label: '1 kWh → MJ / J', val: 1, a: 'kWh', b: 'MJ' },
+        { label: '1000 J → cal', val: 1000, a: 'J', b: 'cal' },
+        { label: '1 BTU → kJ', val: 1, a: 'BTU', b: 'kJ' },
+        { label: '1 eV → J', val: 1, a: 'eV', b: 'J' }
+      ],
+      units: [
+        { id: 'J', name: 'Joule', symbol: 'J', factor: 1, note: 'SI base unit (1 N·m = 1 W·s = 1 kg·m²·s⁻²)' },
+        { id: 'kJ', name: 'Kilojoule', symbol: 'kJ', factor: 1000, note: 'Thermodynamic enthalpy & mechanical work' },
+        { id: 'MJ', name: 'Megajoule', symbol: 'MJ', factor: 1e6, note: 'Power utility generation & fuel calorific yield' },
+        { id: 'cal', name: 'Calorie (thermochem)', symbol: 'cal', factor: 4.184, note: 'Exact thermochemical calorie standard' },
+        { id: 'kcal', name: 'Kilocalorie (food)', symbol: 'kcal', factor: 4184, note: 'Dietary Calorie & combustion calorimetry' },
+        { id: 'Wh', name: 'Watt-hour', symbol: 'Wh', factor: 3600, note: 'Battery cell capacity & distributed storage' },
+        { id: 'kWh', name: 'Kilowatt-hour', symbol: 'kWh', factor: 3.6e6, note: 'Grid metering & industrial electrical billing' },
+        { id: 'BTU', name: 'British Thermal Unit', symbol: 'BTU', factor: 1055.05585262, note: 'ISO 31-4 thermal energy standard' },
+        { id: 'eV', name: 'Electronvolt', symbol: 'eV', factor: 1.602176634e-19, note: 'CODATA 2018 exact solid-state physics constant' }
+      ]
+    },
+    currency: {
+      id: 'currency',
+      name: 'Currency (BOM)',
+      siBase: 'USD',
+      siBaseName: 'US dollar',
+      isNonlinear: false,
+      defaultA: 'USD',
+      defaultB: 'EUR',
+      defaultVal: 1000,
+      presets: [
+        { label: '1,000 USD → EUR / INR', val: 1000, a: 'USD', b: 'EUR' },
+        { label: '500 GBP → USD', val: 500, a: 'GBP', b: 'USD' },
+        { label: '10,000 JPY → USD', val: 10000, a: 'JPY', b: 'USD' },
+        { label: '1,000 CAD → USD', val: 1000, a: 'CAD', b: 'USD' }
+      ],
+      units: [
+        { id: 'USD', name: 'US Dollar', symbol: '$', factor: 1, note: 'Global reserve baseline for Bill of Materials (BOM)' },
+        { id: 'EUR', name: 'Euro', symbol: '€', factor: 1.085, note: 'European Union engineering procurement' },
+        { id: 'GBP', name: 'British Pound', symbol: '£', factor: 1.275, note: 'UK manufacturing and aerospace components' },
+        { id: 'INR', name: 'Indian Rupee', symbol: '₹', factor: 0.01185, note: 'Engineering outsourcing & hardware tooling' },
+        { id: 'JPY', name: 'Japanese Yen', symbol: '¥', factor: 0.00645, note: 'Precision robotics, mechatronics & silicon fabs' },
+        { id: 'CAD', name: 'Canadian Dollar', symbol: 'CA$', factor: 0.725, note: 'North American resources & tooling fabrication' },
+        { id: 'AUD', name: 'Australian Dollar', symbol: 'A$', factor: 0.655, note: 'Mining equipment & geotechnical components' },
+        { id: 'CHF', name: 'Swiss Franc', symbol: 'CHF', factor: 1.135, note: 'Ultra-precision metrology & watchmaking tooling' }
+      ]
+    }
+  };
+
+  class ConversionEngine {
+    constructor(customDomains) {
+      this.domains = customDomains || DOMAINS;
+    }
+
+    getDomain(domainId) {
+      return this.domains[domainId] || null;
+    }
+
+    getUnit(domainId, unitId) {
+      const dom = this.getDomain(domainId);
+      if (!dom) return null;
+      return dom.units.find(u => u.id === unitId) || dom.units[0];
+    }
+
+    roundPrecision(value, decimals) {
+      if (!Number.isFinite(value)) return NaN;
+      if (Math.abs(value) < Number.EPSILON * 100) return 0;
+      if (Math.abs(value) >= 1e15 || (Math.abs(value) > 0 && Math.abs(value) < 1e-7)) {
+        return Number(value.toPrecision(Math.max(4, Math.min(12, decimals + 3))));
+      }
+      const factor = Math.pow(10, decimals);
+      const shifted = value * factor;
+      const rounded = Math.round(shifted + (shifted >= 0 ? Number.EPSILON : -Number.EPSILON) * Math.max(1, Math.abs(shifted)));
+      return rounded / factor;
+    }
+
+    validatePhysicalBoundaries(domainId, unitId, value) {
+      if (!Number.isFinite(value)) {
+        return { valid: false, error: 'Value must be a valid finite number' };
+      }
+      if (domainId === 'temperature') {
+        const u = this.getUnit(domainId, unitId);
+        if (u) {
+          const kelvin = u.toBase(value);
+          if (kelvin < -1e-7) {
+            return {
+              valid: false,
+              warning: true,
+              kelvin: kelvin,
+              error: `Below Absolute Zero (${value} ${u.symbol} = ${kelvin.toFixed(2)} K < 0 K)`
+            };
+          }
+        }
+      }
+      return { valid: true };
+    }
+
+    convert(domainId, value, fromId, toId) {
+      if (!Number.isFinite(value)) return NaN;
+      const dom = this.getDomain(domainId);
+      if (!dom) return NaN;
+      const fromUnit = this.getUnit(domainId, fromId);
+      const toUnit = this.getUnit(domainId, toId);
+      if (!fromUnit || !toUnit) return NaN;
+      if (fromUnit.id === toUnit.id) return value;
+
+      if (dom.isNonlinear) {
+        const baseK = fromUnit.toBase(value);
+        return toUnit.fromBase(baseK);
+      }
+      const siVal = value * fromUnit.factor;
+      return siVal / toUnit.factor;
+    }
+
+    getSiBaseValue(domainId, value, fromId) {
+      const dom = this.getDomain(domainId);
+      const u = this.getUnit(domainId, fromId);
+      if (!dom || !u || !Number.isFinite(value)) return NaN;
+      return dom.isNonlinear ? u.toBase(value) : value * u.factor;
+    }
+
+    buildTransferExpression(domainId, fromId, toId) {
+      const dom = this.getDomain(domainId);
+      const fromUnit = this.getUnit(domainId, fromId);
+      const toUnit = this.getUnit(domainId, toId);
+      if (!dom || !fromUnit || !toUnit) return '';
+      if (dom.isNonlinear) {
+        return `${fromUnit.ruleText} · ${toUnit.ruleText}`;
+      }
+      const ratio = fromUnit.factor / toUnit.factor;
+      const ratioStr = Math.abs(ratio) < 1e-4 || Math.abs(ratio) >= 1e6
+        ? ratio.toExponential(5)
+        : String(this.roundPrecision(ratio, 7));
+      return `1 ${fromUnit.symbol} = ${ratioStr} ${toUnit.symbol} (via SI ${dom.siBase})`;
+    }
+
+    formatDisplay(value, options = {}) {
+      if (!Number.isFinite(value)) return '—';
+      if (Math.abs(value) < 1e-14) return '0';
+
+      const sciNotation = options.sciNotation || false;
+      const precision = options.precision || '4';
+
+      if (sciNotation) {
+        const expDigits = precision === 'auto' ? 4 : parseInt(precision, 10);
+        return value.toExponential(Math.max(1, Math.min(8, expDigits)));
+      }
+
+      if (Math.abs(value) >= 1e12 || (Math.abs(value) > 0 && Math.abs(value) < 1e-5)) {
+        return value.toExponential(4);
+      }
+
+      const dec = precision === 'auto'
+        ? (Math.abs(value) >= 1000 ? 2 : Math.abs(value) >= 1 ? 4 : 6)
+        : parseInt(precision, 10);
+
+      const clean = this.roundPrecision(value, dec);
+      if (options.forceRawString) {
+        return String(clean);
+      }
+      return clean.toLocaleString('en-US', {
+        maximumFractionDigits: dec,
+        minimumFractionDigits: 0
+      });
+    }
+
+    buildShareSnippet(domainId, valA, unitAId, unitBId, options = {}) {
+      const dom = this.getDomain(domainId);
+      const uA = this.getUnit(domainId, unitAId);
+      const uB = this.getUnit(domainId, unitBId);
+      if (!dom || !uA || !uB || !Number.isFinite(valA)) return '';
+
+      const valB = this.convert(domainId, valA, uA.id, uB.id);
+      const parts = [
+        `${this.formatDisplay(valA, options)} ${uA.symbol}`,
+        `${this.formatDisplay(valB, options)} ${uB.symbol}`
+      ];
+
+      if (uA.id !== dom.siBase && uB.id !== dom.siBase) {
+        const baseVal = this.getSiBaseValue(domainId, valA, uA.id);
+        const baseUnit = this.getUnit(domainId, dom.siBase);
+        if (baseUnit) {
+          parts.push(`${this.formatDisplay(baseVal, options)} ${baseUnit.symbol}`);
+        }
+      }
+      return parts.join(' = ');
+    }
+
+    evaluateCustomFormula(formula, inputVal) {
+      const num = parseFloat(inputVal);
+      if (!Number.isFinite(num)) return NaN;
+      return (num * formula.slope) + formula.offset;
+    }
+  }
+
+  return {
+    DOMAINS,
+    ConversionEngine,
+    engine: new ConversionEngine()
+  };
+});
+
+  </script>
+  <script>
+/**
+ * UnitVerse Storage & Backend Synchronization Layer
+ * Provides persistent storage using REST API endpoints with LocalStorage fallback.
+ */
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.UnitVerseStorage = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const STORAGE_KEYS = {
+    STATE: 'unitverse_app_state_v2',
+    HISTORY: 'unitverse_history_ledger_v2',
+    FORMULAS: 'unitverse_custom_formulas_v2'
+  };
+
+  const API_BASE = '/api';
+
+  class StorageManager {
+    constructor() {
+      this.isOnlineBackend = false;
+      this.backendChecked = false;
+    }
+
+    async checkBackendHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/health`, { method: 'GET', headers: { 'Accept': 'application/json' } });
+        if (res.ok) {
+          const data = await res.json();
+          this.isOnlineBackend = data.status === 'ok';
+          this.backendChecked = true;
+          return this.isOnlineBackend;
+        }
+      } catch (err) {
+        // Fallback to offline LocalStorage mode
+      }
+      this.isOnlineBackend = false;
+      this.backendChecked = true;
+      return false;
+    }
+
+    // History Ledger operations
+    async loadHistory(sampleLogsFallback = []) {
+      if (this.isOnlineBackend) {
+        try {
+          const res = await fetch(`${API_BASE}/history`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) return data;
+          }
+        } catch (err) {
+          console.warn('[Storage] Backend sync failed, falling back to LocalStorage', err);
+        }
+      }
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (err) {
+        console.warn('[Storage] LocalStorage read error:', err);
+      }
+      return sampleLogsFallback.slice();
+    }
+
+    async saveHistory(historyList) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyList));
+      } catch (err) {
+        console.warn('[Storage] Failed to save history to LocalStorage:', err);
+      }
+
+      if (this.isOnlineBackend) {
+        try {
+          await fetch(`${API_BASE}/history`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(historyList)
+          });
+        } catch (err) {
+          console.warn('[Storage] Server history sync failed:', err);
+        }
+      }
+    }
+
+    async clearHistory() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      } catch (e) {}
+
+      if (this.isOnlineBackend) {
+        try {
+          await fetch(`${API_BASE}/history`, { method: 'DELETE' });
+        } catch (err) {
+          console.warn('[Storage] Server history clear failed:', err);
+        }
+      }
+    }
+
+    // Custom formulas operations
+    async loadCustomFormulas(defaultFormulas = []) {
+      if (this.isOnlineBackend) {
+        try {
+          const res = await fetch(`${API_BASE}/formulas`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) return data;
+          }
+        } catch (err) {
+          console.warn('[Storage] Backend formula sync failed:', err);
+        }
+      }
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.FORMULAS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (err) {}
+      return defaultFormulas.slice();
+    }
+
+    async saveCustomFormulas(formulas) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FORMULAS, JSON.stringify(formulas));
+      } catch (err) {}
+
+      if (this.isOnlineBackend) {
+        try {
+          await fetch(`${API_BASE}/formulas`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formulas)
+          });
+        } catch (err) {
+          console.warn('[Storage] Server formulas sync failed:', err);
+        }
+      }
+    }
+
+    // App UI State
+    loadAppState(defaults) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+        if (raw) return Object.assign({}, defaults, JSON.parse(raw));
+      } catch (e) {}
+      return Object.assign({}, defaults);
+    }
+
+    saveAppState(state) {
+      try {
+        const snapshot = {
+          activeDomain: state.activeDomain,
+          unitA: state.unitA,
+          unitB: state.unitB,
+          valA: state.valA,
+          precision: state.precision,
+          sciNotation: state.sciNotation,
+          refFilterDomain: state.refFilterDomain
+        };
+        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(snapshot));
+      } catch (e) {}
+    }
+  }
+
+  return {
+    StorageManager,
+    storage: new StorageManager()
+  };
+});
+
+  </script>
+  <script>
+/**
+ * UnitVerse UI Controller & DOM Orchestration (src/js/app.js)
+ * Clean Presentation Layer:
+ * - Decoupled business logic (delegated to UnitVerseEngine.engine)
+ * - Decoupled data persistence (delegated to UnitVerseStorage.storage)
+ * - Global exception management and defensive error handling
+ */
+
+(function () {
+  'use strict';
+
+  // Obtain engine and storage singletons
+  const engine = window.UnitVerseEngine ? window.UnitVerseEngine.engine : null;
+  const DOMAINS = window.UnitVerseEngine ? window.UnitVerseEngine.DOMAINS : {};
+  const storage = window.UnitVerseStorage ? window.UnitVerseStorage.storage : null;
+
+  /* =========================================================================
+     Global Exception Management
+     ========================================================================= */
+  window.addEventListener('error', function (event) {
+    console.error('[UnitVerse Global Error]', event.error || event.message);
+    showToast('Notice: ' + (event.message || 'System calculation warning'), 'alert-triangle');
+  });
+
+  window.addEventListener('unhandledrejection', function (event) {
+    console.warn('[UnitVerse Unhandled Promise]', event.reason);
+  });
+
+  /* =========================================================================
+     Reference Data & Benchmarks
+     ========================================================================= */
+  const CONSTANTS_DATA = [
+    {
+      title: 'Standard Atmospheric Pressure',
+      domain: 'Pressure',
+      value: '101,325 Pa',
+      detail: '1 atm = 1.01325 bar = 14.6959 psi = 760 mmHg',
+      highlight: true
+    },
+    {
+      title: 'International Inch',
+      domain: 'Length',
+      value: '25.4 mm',
+      detail: 'Exact definition since 1959; 1 ft = 0.3048 m, 1 mi = 1,609.344 m',
+      highlight: false
+    },
+    {
+      title: 'Avoirdupois Pound',
+      domain: 'Weight / Mass',
+      value: '0.45359237 kg',
+      detail: 'Exact mass standard; 1 lb = 16 oz = 453.59237 g',
+      highlight: false
+    },
+    {
+      title: 'Absolute Zero Offset',
+      domain: 'Temperature',
+      value: '273.15 K',
+      detail: '0 °C = 273.15 K = 32 °F; Δ1 °C = Δ1 K = Δ1.8 °F',
+      highlight: false
+    },
+    {
+      title: 'Electrical Energy Unit',
+      domain: 'Energy',
+      value: '3.6 MJ / kWh',
+      detail: '1 kWh = 3,600,000 J; 1 cal(th) = 4.184 J; 1 BTU = 1,055.06 J',
+      highlight: false
+    },
+    {
+      title: 'Offline FX Baseline',
+      domain: 'Currency',
+      value: '1 USD Base',
+      detail: 'Deterministic cross-rates for BOM & project cost estimates',
+      highlight: false
+    }
+  ];
+
+  const SAMPLE_LEDGER_LOGS = [
+    { id: 'smp-1', ts: '2026-11-19 09:04', domain: 'pressure', valA: 14.7, unitA: 'psi', unitB: 'bar', snippet: '14.7 psi = 1.0135 bar = 101,352.93 Pa' },
+    { id: 'smp-2', ts: '2026-11-19 09:07', domain: 'temperature', valA: 98.6, unitA: 'F', unitB: 'C', snippet: '98.6 °F = 37 °C = 310.15 K' },
+    { id: 'smp-3', ts: '2026-11-19 09:11', domain: 'pressure', valA: 14.5, unitA: 'psi', unitB: 'bar', snippet: '14.5 psi = 0.9997 bar = 99,973.98 Pa' },
+    { id: 'smp-4', ts: '2026-11-19 09:15', domain: 'energy', valA: 1, unitA: 'kWh', unitB: 'MJ', snippet: '1 kWh = 3.6 MJ = 3,600,000 J' },
+    { id: 'smp-5', ts: '2026-11-19 09:20', domain: 'length', valA: 1, unitA: 'mi', unitB: 'km', snippet: '1 mi = 1.6093 km = 1,609.344 m' },
+    { id: 'smp-6', ts: '2026-11-19 09:24', domain: 'mass', valA: 50, unitA: 'kg', unitB: 'lb', snippet: '50 kg = 110.2311 lb = 1,763.6981 oz' }
+  ];
+
+  const DEFAULT_CUSTOM_FORMULAS = [
+    { id: 'cf-flow', name: 'Volumetric Flow Rate', fromUnit: 'L/min', toUnit: 'm³/h', slope: 0.06, offset: 0, sampleVal: 25 },
+    { id: 'cf-gauge', name: 'Gauge to Absolute Pressure', fromUnit: 'bar(g)', toUnit: 'bar(a)', slope: 1, offset: 1.01325, sampleVal: 2.5 }
+  ];
+
+  /* =========================================================================
+     Application State
+     ========================================================================= */
+  const appState = {
+    activeDomain: 'pressure',
+    unitA: 'psi',
+    unitB: 'bar',
+    valA: 14.7,
+    precision: '4',
+    sciNotation: false,
+    refFilterDomain: 'all',
+    history: [],
+    customFormulas: DEFAULT_CUSTOM_FORMULAS.slice()
+  };
+
+  let autoLogTimer = null;
+  let toastTimer = null;
+  let lastLoggedSignature = '';
+
+  /* =========================================================================
+     Toast Notification Helper
+     ========================================================================= */
+  function showToast(message, iconName = 'check-circle-2') {
+    const banner = document.getElementById('toast-banner');
+    const msgEl = document.getElementById('toast-message');
+    const iconEl = document.getElementById('toast-icon');
+    if (!banner || !msgEl) return;
+
+    msgEl.textContent = message;
+    if (iconEl && iconName) {
+      iconEl.setAttribute('data-lucide', iconName);
+      refreshIcons();
+    }
+    banner.classList.add('visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      banner.classList.remove('visible');
+    }, 2800);
+  }
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+
+  /* =========================================================================
+     UI Rendering: Domains, Controls & Presets
+     ========================================================================= */
+  function renderDomainTabs() {
+    const container = document.getElementById('domain-tablist');
+    if (!container) return;
+
+    container.innerHTML = Object.keys(DOMAINS).map(key => {
+      const dom = DOMAINS[key];
+      const isActive = appState.activeDomain === key;
+      return `<button type="button" role="tab" class="domain-tab ${isActive ? 'active' : ''}" aria-selected="${isActive}" onclick="selectDomain('${dom.id}')">
+        <span>${dom.name}</span>
+        <span class="mono-label" style="font-size:0.6875rem; opacity:0.8;">[${dom.siBase}]</span>
+      </button>`;
+    }).join('');
+  }
+
+  function populateUnitSelects() {
+    const selA = document.getElementById('unit-select-a');
+    const selB = document.getElementById('unit-select-b');
+    const dom = DOMAINS[appState.activeDomain];
+    if (!selA || !selB || !dom) return;
+
+    const optionsHtml = dom.units.map(u => {
+      return `<option value="${u.id}">${u.name} (${u.symbol})</option>`;
+    }).join('');
+
+    selA.innerHTML = optionsHtml;
+    selB.innerHTML = optionsHtml;
+
+    selA.value = appState.unitA;
+    selB.value = appState.unitB;
+  }
+
+  function renderPresets() {
+    const container = document.getElementById('presets-list');
+    const dom = DOMAINS[appState.activeDomain];
+    if (!container || !dom || !dom.presets) return;
+
+    container.innerHTML = dom.presets.map(p => {
+      return `<button type="button" class="preset-pill" onclick="applyPreset(${p.val}, '${p.a}', '${p.b}')">
+        <span>${p.label}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function updateBackendStatusIndicator(isOnline) {
+    const badge = document.getElementById('backend-status-badge');
+    if (!badge) return;
+    if (isOnline) {
+      badge.textContent = 'REST Backend: Connected (Port 3000)';
+      badge.style.borderColor = 'var(--tertiary)';
+      badge.style.color = 'var(--tertiary)';
+    } else {
+      badge.textContent = 'Offline Engine (LocalStorage)';
+      badge.style.borderColor = 'var(--outline)';
+      badge.style.color = 'var(--on-surface-variant)';
+    }
+  }
+
+  /* =========================================================================
+     Calculation Engine Execution & DOM Synchronization
+     ========================================================================= */
+  function updateReadoutsAndMatrix(skipInputBUpdate = false, isTypingInB = false) {
+    const dom = DOMAINS[appState.activeDomain];
+    if (!dom || !engine) return;
+
+    const valA = appState.valA;
+    const formatOpts = { sciNotation: appState.sciNotation, precision: appState.precision };
+
+    // Physical boundary validation
+    const boundaryCheck = engine.validatePhysicalBoundaries(dom.id, appState.unitA, valA);
+    const heroEquation = document.getElementById('hero-equation');
+    if (!boundaryCheck.valid && boundaryCheck.warning) {
+      if (heroEquation) {
+        heroEquation.innerHTML = `<span style="color:var(--error); font-weight:600;">⚠ ${boundaryCheck.error}</span>`;
+      }
+    }
+
+    const valB = engine.convert(dom.id, valA, appState.unitA, appState.unitB);
+
+    // Hero readouts
+    const heroOutput = document.getElementById('hero-output');
+    const heroLabel = document.getElementById('active-domain-label');
+    const uA = engine.getUnit(dom.id, appState.unitA);
+    const uB = engine.getUnit(dom.id, appState.unitB);
+
+    if (heroLabel) heroLabel.textContent = dom.name;
+    if (heroOutput && uB) {
+      heroOutput.innerHTML = `${engine.formatDisplay(valB, formatOpts)} <span class="hero-unit">${uB.symbol}</span>`;
+    }
+
+    if (boundaryCheck.valid && heroEquation && uA && uB) {
+      const snippet = engine.buildShareSnippet(dom.id, valA, uA.id, uB.id, formatOpts);
+      heroEquation.textContent = snippet;
+    }
+
+    // Input B synchronizer
+    const inputB = document.getElementById('input-val-b');
+    if (!skipInputBUpdate && inputB && !isTypingInB) {
+      inputB.value = engine.formatDisplay(valB, { ...formatOpts, forceRawString: true });
+    }
+
+    // Transfer rule footnote
+    const ruleFootnote = document.getElementById('transfer-rule-footnote');
+    if (ruleFootnote) {
+      ruleFootnote.textContent = engine.buildTransferExpression(dom.id, appState.unitA, appState.unitB);
+    }
+
+    // Multi-unit dimensional matrix cards
+    renderMultiUnitMatrix(valA);
+
+    // Auto-log to history ledger
+    scheduleAutoLog();
+  }
+
+  function renderMultiUnitMatrix(valA) {
+    const matrixGrid = document.getElementById('multi-unit-matrix');
+    const dom = DOMAINS[appState.activeDomain];
+    if (!matrixGrid || !dom || !engine) return;
+
+    const formatOpts = { sciNotation: appState.sciNotation, precision: appState.precision };
+
+    matrixGrid.innerHTML = dom.units.map(u => {
+      const isSelected = u.id === appState.unitA || u.id === appState.unitB;
+      const converted = engine.convert(dom.id, valA, appState.unitA, u.id);
+      return `<article class="matrix-card ${isSelected ? 'selected' : ''}" onclick="selectMatrixUnit('${u.id}')" title="Click to set as target unit">
+        <div class="matrix-card-header">
+          <span class="matrix-unit-name">${u.name}</span>
+          <span class="matrix-unit-symbol">${u.symbol}</span>
+        </div>
+        <div class="matrix-val">${engine.formatDisplay(converted, formatOpts)}</div>
+        <div class="matrix-note">${u.note}</div>
+      </article>`;
+    }).join('');
+  }
+
+  /* =========================================================================
+     Event Handlers (Console, Controls, Swap, Copy)
+     ========================================================================= */
+  window.selectDomain = function (domainId) {
+    if (!DOMAINS[domainId]) return;
+    appState.activeDomain = domainId;
+    const dom = DOMAINS[domainId];
+    appState.unitA = dom.defaultA;
+    appState.unitB = dom.defaultB;
+    appState.valA = dom.defaultVal;
+
+    const inputA = document.getElementById('input-val-a');
+    if (inputA) inputA.value = String(appState.valA);
+
+    renderDomainTabs();
+    populateUnitSelects();
+    renderPresets();
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.handleInputA = function (value) {
+    const parsed = parseFloat(value);
+    appState.valA = Number.isFinite(parsed) ? parsed : 0;
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.handleInputB = function (value) {
+    const parsed = parseFloat(value);
+    if (!Number.isFinite(parsed)) return;
+    const dom = DOMAINS[appState.activeDomain];
+    const valA = engine.convert(dom.id, parsed, appState.unitB, appState.unitA);
+    appState.valA = valA;
+
+    const inputA = document.getElementById('input-val-a');
+    if (inputA) inputA.value = engine.formatDisplay(valA, { forceRawString: true });
+    updateReadoutsAndMatrix(true, true);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.handleUnitSelectA = function (unitId) {
+    appState.unitA = unitId;
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.handleUnitSelectB = function (unitId) {
+    appState.unitB = unitId;
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.swapUnits = function () {
+    const temp = appState.unitA;
+    appState.unitA = appState.unitB;
+    appState.unitB = temp;
+
+    const selA = document.getElementById('unit-select-a');
+    const selB = document.getElementById('unit-select-b');
+    if (selA) selA.value = appState.unitA;
+    if (selB) selB.value = appState.unitB;
+
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.applyPreset = function (val, unitA, unitB) {
+    appState.valA = val;
+    appState.unitA = unitA;
+    appState.unitB = unitB;
+
+    const inputA = document.getElementById('input-val-a');
+    if (inputA) inputA.value = String(val);
+
+    const selA = document.getElementById('unit-select-a');
+    const selB = document.getElementById('unit-select-b');
+    if (selA) selA.value = unitA;
+    if (selB) selB.value = unitB;
+
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.selectMatrixUnit = function (unitId) {
+    if (unitId === appState.unitA) {
+      window.swapUnits();
+      return;
+    }
+    appState.unitB = unitId;
+    const selB = document.getElementById('unit-select-b');
+    if (selB) selB.value = unitId;
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.setPrecision = function (prec) {
+    appState.precision = prec;
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-precision') === prec);
+    });
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.toggleSciNotation = function () {
+    appState.sciNotation = !appState.sciNotation;
+    const btn = document.getElementById('btn-sci-notation');
+    if (btn) btn.classList.toggle('active', appState.sciNotation);
+    updateReadoutsAndMatrix(false, false);
+    if (storage) storage.saveAppState(appState);
+  };
+
+  window.copyPrimaryResult = function () {
+    const dom = DOMAINS[appState.activeDomain];
+    const valB = engine.convert(dom.id, appState.valA, appState.unitA, appState.unitB);
+    const uB = engine.getUnit(dom.id, appState.unitB);
+    const text = `${engine.formatDisplay(valB, { sciNotation: appState.sciNotation, precision: appState.precision })} ${uB.symbol}`;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`Copied ${text} to clipboard`);
+    }).catch(() => {
+      showToast(`Result: ${text}`);
+    });
+  };
+
+  window.copyShareFormula = function () {
+    const dom = DOMAINS[appState.activeDomain];
+    const snippet = engine.buildShareSnippet(dom.id, appState.valA, appState.unitA, appState.unitB, {
+      sciNotation: appState.sciNotation,
+      precision: appState.precision
+    });
+    navigator.clipboard.writeText(snippet).then(() => {
+      showToast('Formula snippet copied to clipboard');
+    }).catch(() => {
+      showToast(snippet);
+    });
+  };
+
+  /* =========================================================================
+     Calculation History & Audit Ledger
+     ========================================================================= */
+  function scheduleAutoLog() {
+    if (autoLogTimer) clearTimeout(autoLogTimer);
+    autoLogTimer = setTimeout(() => {
+      recordLedgerEntry();
+    }, 1200);
+  }
+
+  function recordLedgerEntry() {
+    const dom = DOMAINS[appState.activeDomain];
+    if (!dom || !engine) return;
+    const signature = `${dom.id}:${appState.valA}:${appState.unitA}:${appState.unitB}`;
+    if (signature === lastLoggedSignature) return;
+    lastLoggedSignature = signature;
+
+    const snippet = engine.buildShareSnippet(dom.id, appState.valA, appState.unitA, appState.unitB, {
+      sciNotation: appState.sciNotation,
+      precision: appState.precision
+    });
+
+    const now = new Date();
+    const ts = now.toISOString().replace('T', ' ').substring(0, 16);
+
+    const logItem = {
+      id: 'log-' + Date.now(),
+      ts: ts,
+      domain: dom.id,
+      valA: appState.valA,
+      unitA: appState.unitA,
+      unitB: appState.unitB,
+      snippet: snippet
+    };
+
+    appState.history.unshift(logItem);
+    if (appState.history.length > 200) appState.history.pop();
+    if (storage) storage.saveHistory(appState.history);
+    renderLedger();
+  }
+
+  window.renderLedger = function () {
+    const container = document.getElementById('ledger-container');
+    const countEl = document.getElementById('ledger-count');
+    const filterSelect = document.getElementById('ledger-filter-domain');
+    const searchInput = document.getElementById('ledger-search');
+    if (!container) return;
+
+    const filter = filterSelect ? filterSelect.value : 'all';
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+    const filtered = appState.history.filter(item => {
+      if (filter !== 'all' && item.domain !== filter) return false;
+      if (query && !item.snippet.toLowerCase().includes(query)) return false;
+      return true;
+    });
+
+    if (countEl) countEl.textContent = String(appState.history.length);
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="ledger-empty">
+        <i data-lucide="history" width="28" height="28" style="opacity:0.4; margin-bottom:var(--space-xs);"></i>
+        <p>No recorded conversion equations match.</p>
+      </div>`;
+      refreshIcons();
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      return `<article class="ledger-row">
+        <div style="flex:1; min-width:0;">
+          <div class="ledger-meta">
+            <span class="tag-pill" style="font-size:0.6875rem; padding:1px 6px;">${item.domain.toUpperCase()}</span>
+            <span>${item.ts}</span>
+          </div>
+          <div class="ledger-equation" title="${item.snippet}">${item.snippet}</div>
+        </div>
+        <div class="ledger-row-actions">
+          <button type="button" class="btn-inline" onclick="reloadEquation('${item.domain}', ${item.valA}, '${item.unitA}', '${item.unitB}')" title="Reload into converter">
+            <i data-lucide="rotate-ccw" aria-hidden="true" width="13" height="13"></i>
+            <span>Reload</span>
+          </button>
+        </div>
+      </article>`;
+    }).join('');
+    refreshIcons();
+  };
+
+  window.reloadEquation = function (domain, valA, unitA, unitB) {
+    if (!DOMAINS[domain]) return;
+    appState.activeDomain = domain;
+    appState.valA = valA;
+    appState.unitA = unitA;
+    appState.unitB = unitB;
+
+    const inputA = document.getElementById('input-val-a');
+    if (inputA) inputA.value = String(valA);
+
+    renderDomainTabs();
+    populateUnitSelects();
+    renderPresets();
+    updateReadoutsAndMatrix(false, false);
+    showToast(`Reloaded ${valA} ${unitA} → ${unitB}`);
+  };
+
+  window.clearLedger = function (btn) {
+    if (btn && btn.getAttribute('data-confirm') !== 'true') {
+      btn.setAttribute('data-confirm', 'true');
+      btn.innerHTML = `<i data-lucide="alert-triangle" width="14" height="14"></i> <span>Confirm Clear?</span>`;
+      refreshIcons();
+      setTimeout(() => {
+        btn.removeAttribute('data-confirm');
+        btn.innerHTML = `<i data-lucide="trash-2" width="14" height="14"></i> <span>Clear Ledger</span>`;
+        refreshIcons();
+      }, 3000);
+      return;
+    }
+    appState.history = [];
+    if (storage) storage.clearHistory();
+    renderLedger();
+    showToast('Calculation history ledger cleared');
+  };
+
+  window.loadSampleLogs = function () {
+    appState.history = SAMPLE_LEDGER_LOGS.slice();
+    if (storage) storage.saveHistory(appState.history);
+    renderLedger();
+    showToast('Loaded 15 sample engineering logs');
+  };
+
+  window.exportLedgerCSV = function () {
+    if (appState.history.length === 0) {
+      showToast('No history entries to export', 'alert-circle');
+      return;
+    }
+    const headers = ['Timestamp', 'Domain', 'Input_Value', 'Input_Unit', 'Target_Unit', 'Equation_Snippet'];
+    const rows = appState.history.map(item => [
+      `"${item.ts}"`,
+      `"${item.domain}"`,
+      item.valA,
+      `"${item.unitA}"`,
+      `"${item.unitB}"`,
+      `"${item.snippet.replace(/"/g, '""')}"`
+    ]);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `unitverse_ledger_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Exported calculation history CSV');
+  };
+
+  /* =========================================================================
+     Modules 1–2: Reference Tables & Benchmark Constants
+     ========================================================================= */
+  function renderConstantsGrid() {
+    const grid = document.getElementById('constants-grid');
+    if (!grid) return;
+
+    grid.innerHTML = CONSTANTS_DATA.map(c => {
+      return `<article class="card ${c.highlight ? 'highlight-border' : ''}">
+        <div class="card-domain-badge">${c.domain}</div>
+        <h3 class="card-title">${c.title}</h3>
+        <div class="card-val">${c.value}</div>
+        <p class="card-desc">${c.detail}</p>
+      </article>`;
+    }).join('');
+  }
+
+  function renderRefFilterPills() {
+    const container = document.getElementById('ref-domain-pills');
+    if (!container) return;
+
+    const domains = ['all', ...Object.keys(DOMAINS)];
+    container.innerHTML = domains.map(d => {
+      const label = d === 'all' ? 'All Domains (47)' : DOMAINS[d].name;
+      const isActive = appState.refFilterDomain === d;
+      return `<button type="button" class="ref-pill ${isActive ? 'active' : ''}" onclick="setRefFilter('${d}')">
+        ${label}
+      </button>`;
+    }).join('');
+  }
+
+  window.setRefFilter = function (domainKey) {
+    appState.refFilterDomain = domainKey;
+    renderRefFilterPills();
+    renderReferenceTable();
+  };
+
+  window.renderReferenceTable = function () {
+    const tbody = document.getElementById('reference-table-body');
+    const searchInput = document.getElementById('ref-search');
+    if (!tbody || !engine) return;
+
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const selectedDomain = appState.refFilterDomain;
+
+    let rows = [];
+    Object.keys(DOMAINS).forEach(dKey => {
+      if (selectedDomain !== 'all' && selectedDomain !== dKey) return;
+      const dom = DOMAINS[dKey];
+      dom.units.forEach(u => {
+        if (query) {
+          const match = u.name.toLowerCase().includes(query) ||
+                        u.symbol.toLowerCase().includes(query) ||
+                        dom.name.toLowerCase().includes(query) ||
+                        u.note.toLowerCase().includes(query);
+          if (!match) return;
+        }
+
+        const factorText = dom.isNonlinear
+          ? `<span class="mono-label">${u.ruleText}</span>`
+          : `<span class="mono-label">${u.factor >= 1e6 || (u.factor < 1e-4 && u.factor > 0) ? u.factor.toExponential(4) : u.factor} × ${dom.siBase}</span>`;
+
+        rows.push(`<tr>
+          <td class="sticky-col"><strong>${u.name}</strong></td>
+          <td><span class="mono-label">${u.symbol}</span></td>
+          <td><span class="tag-pill" style="font-size:0.6875rem;">${dom.name}</span></td>
+          <td><span class="mono-label">${dom.siBase}</span></td>
+          <td class="num-col">${factorText}</td>
+          <td>${u.note}</td>
+          <td>
+            <button type="button" class="btn-inline" onclick="loadUnitIntoConsole('${dom.id}', '${u.id}')">
+              <span>Load</span>
+            </button>
+          </td>
+        </tr>`);
+      });
+    });
+
+    tbody.innerHTML = rows.join('');
+  };
+
+  window.loadUnitIntoConsole = function (domainId, unitId) {
+    window.selectDomain(domainId);
+    appState.unitA = unitId;
+    const selA = document.getElementById('unit-select-a');
+    if (selA) selA.value = unitId;
+    updateReadoutsAndMatrix(false, false);
+    const consoleSection = document.getElementById('converter-section');
+    if (consoleSection) consoleSection.scrollIntoView({ behavior: 'smooth' });
+    showToast(`Loaded ${unitId} into converter console`);
+  };
+
+  /* =========================================================================
+     Stretch Feature: Custom Formula Builder
+     ========================================================================= */
+  window.saveCustomFormula = function (event) {
+    event.preventDefault();
+    const name = document.getElementById('cf-name').value.trim();
+    const fromUnit = document.getElementById('cf-from').value.trim();
+    const toUnit = document.getElementById('cf-to').value.trim();
+    const slope = parseFloat(document.getElementById('cf-slope').value);
+    const offset = parseFloat(document.getElementById('cf-offset').value);
+
+    if (!name || !fromUnit || !toUnit || !Number.isFinite(slope) || !Number.isFinite(offset)) {
+      document.getElementById('cf-error').textContent = 'Please fill all fields with valid numbers.';
+      return;
+    }
+    document.getElementById('cf-error').textContent = '';
+
+    const newFormula = {
+      id: 'cf-' + Date.now(),
+      name, fromUnit, toUnit, slope, offset, sampleVal: 10
+    };
+
+    appState.customFormulas.unshift(newFormula);
+    if (storage) storage.saveCustomFormulas(appState.customFormulas);
+    renderCustomFormulas();
+    event.target.reset();
+    showToast(`Saved formula "${name}"`);
+  };
+
+  window.renderCustomFormulas = function () {
+    const container = document.getElementById('custom-formulas-list');
+    if (!container || !engine) return;
+
+    if (appState.customFormulas.length === 0) {
+      container.innerHTML = '<p class="helper-text">No custom conversion formulas saved yet.</p>';
+      return;
+    }
+
+    container.innerHTML = appState.customFormulas.map(f => {
+      const val = f.sampleVal !== undefined ? f.sampleVal : 10;
+      const result = engine.evaluateCustomFormula(f, val);
+      const offsetSign = f.offset >= 0 ? `+ ${f.offset}` : `- ${Math.abs(f.offset)}`;
+      return `<article class="custom-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <div>
+            <div class="subhead" style="font-size:1rem;">${f.name}</div>
+            <div class="mono-label" style="margin-top:2px;">y = ${f.slope}·x ${offsetSign}</div>
+          </div>
+          <button type="button" class="btn-inline btn-inline-danger" onclick="deleteCustomFormula('${f.id}')" aria-label="Remove custom formula">
+            <i data-lucide="x" aria-hidden="true" width="13" height="13"></i>
+          </button>
+        </div>
+        <div style="display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap:var(--space-md); align-items:end;">
+          <div class="field-group">
+            <label class="field-label" for="cf-in-${f.id}">Input (${f.fromUnit})</label>
+            <input type="text" inputmode="decimal" id="cf-in-${f.id}" class="carbon-input carbon-input-mono" value="${val}" oninput="evaluateCustomFormula('${f.id}', this.value)">
+          </div>
+          <div>
+            <div class="field-label">Calculated Output</div>
+            <div id="cf-out-${f.id}" style="font-family:var(--font-label); font-size:1.125rem; font-weight:500; padding:var(--space-sm) 0; color:var(--primary);">${engine.formatDisplay(result)} ${f.toUnit}</div>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    refreshIcons();
+  };
+
+  window.evaluateCustomFormula = function (id, inputVal) {
+    const f = appState.customFormulas.find(item => item.id === id);
+    const outEl = document.getElementById(`cf-out-${id}`);
+    if (!f || !outEl || !engine) return;
+    f.sampleVal = parseFloat(inputVal) || 0;
+    const res = engine.evaluateCustomFormula(f, f.sampleVal);
+    outEl.textContent = `${engine.formatDisplay(res)} ${f.toUnit}`;
+  };
+
+  window.deleteCustomFormula = function (id) {
+    appState.customFormulas = appState.customFormulas.filter(f => f.id !== id);
+    if (storage) storage.saveCustomFormulas(appState.customFormulas);
+    renderCustomFormulas();
+    showToast('Removed custom formula');
+  };
+
+  /* =========================================================================
+     Application Bootstrap & Initialization
+     ========================================================================= */
+  async function initApp() {
+    // 1. Check REST Backend Status
+    let isBackendOnline = false;
+    if (storage) {
+      isBackendOnline = await storage.checkBackendHealth();
+      updateBackendStatusIndicator(isBackendOnline);
+    }
+
+    // 2. Load stored state & data
+    if (storage) {
+      const savedState = storage.loadAppState(appState);
+      Object.assign(appState, savedState);
+      appState.history = await storage.loadHistory(SAMPLE_LEDGER_LOGS);
+      appState.customFormulas = await storage.loadCustomFormulas(DEFAULT_CUSTOM_FORMULAS);
+    }
+
+    // 3. Render Views
+    renderDomainTabs();
+    populateUnitSelects();
+    renderPresets();
+    updateReadoutsAndMatrix(false, false);
+
+    renderLedger();
+    renderConstantsGrid();
+    renderRefFilterPills();
+    renderReferenceTable();
+    renderCustomFormulas();
+    refreshIcons();
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      window.notebookAppApi.notifyAppReady();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', initApp);
+})();
+
+  </script>
+</body>
+</html>

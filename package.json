@@ -1,0 +1,20 @@
+{
+  "name": "unitverse-engineering-suite",
+  "version": "2.0.0",
+  "description": "UnitVerse: Full-Stack Engineering Unit Converter Suite (Modules 1\u20134, 3-Tier Architecture, Automated Tests & REST API)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/engine.test.mjs"
+  },
+  "keywords": [
+    "unit-converter",
+    "engineering",
+    "offline-first",
+    "dimensional-analysis",
+    "rest-api",
+    "jest-compatible"
+  ],
+  "author": "MRVAIMLB2630012",
+  "license": "MIT"
+}

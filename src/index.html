@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>UnitVerse — Engineering Unit Converter Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div>
+        <h1 class="headline-display"><strong>UnitVerse</strong> Engineering Unit Converter Suite</h1>
+        <div class="masthead-meta">
+          <span class="tag-pill">Offline Dimensional Engine</span>
+          <span class="tag-pill tag-neutral">6 Core Domains · 47 Units</span>
+          <span class="tag-pill tag-neutral">Modules 1–4 Complete</span>
+          <span class="tag-pill tag-neutral" id="backend-status-badge" style="font-weight:600;">Offline Engine</span>
+        </div>
+      </div>
+      <nav class="masthead-nav" aria-label="Workspace sections">
+        <a class="nav-jump" href="#converter-section">
+          <i data-lucide="calculator" aria-hidden="true" width="16" height="16"></i>
+          <span>Converter Console</span>
+        </a>
+        <a class="nav-jump" href="#reference-section">
+          <i data-lucide="table" aria-hidden="true" width="16" height="16"></i>
+          <span>Reference Tables</span>
+        </a>
+        <a class="nav-jump" href="#custom-lab-section">
+          <i data-lucide="sliders-horizontal" aria-hidden="true" width="16" height="16"></i>
+          <span>Custom Formulas</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Modules 3-4: Dynamic Multi-Domain Converter Console & History Ledger -->
+    <main id="converter-section">
+      <div class="domain-bar" role="tablist" aria-label="Physical and financial conversion domains" id="domain-tablist">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Left Primary Console -->
+        <section class="layer converter-wrapper" aria-labelledby="console-heading">
+          <div class="hero-readout">
+            <div>
+              <div class="mono-label" id="console-heading">Live Conversion Output · <span id="active-domain-label">Pressure</span></div>
+              <div class="hero-value" id="hero-output" aria-live="polite">1.0135 <span class="hero-unit">bar</span></div>
+              <p class="hero-subline" id="hero-equation">14.7 psi = 1.0135 bar · SI Base: 101,352.93 Pa</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="copyPrimaryResult()">
+                <i data-lucide="copy" aria-hidden="true" width="15" height="15"></i>
+                <span>Copy Result</span>
+              </button>
+              <button type="button" class="btn btn-primary btn-compact" onclick="copyShareSnippet()">
+                <i data-lucide="share-2" aria-hidden="true" width="15" height="15"></i>
+                <span>Copy Formula</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Two-Way Synchronized Inputs -->
+          <div class="two-way-grid">
+            <div class="field-stack">
+              <div class="field-group">
+                <label class="field-label" for="input-val-a">Source Value (Input A)</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="input-val-a"
+                  class="carbon-input carbon-input-mono"
+                  value="14.7"
+                  oninput="handleInputA(this.value)"
+                  autocomplete="off"
+                >
+                <p class="field-error" id="error-val-a" role="alert"></p>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="select-unit-a">Source Unit</label>
+                <select id="select-unit-a" class="carbon-select" onchange="handleUnitChange('a')"></select>
+              </div>
+            </div>
+
+            <div class="swap-col">
+              <button type="button" class="btn btn-swap" onclick="swapUnits()" title="Swap source and target units" aria-label="Swap source and target units">
+                <i data-lucide="arrow-left-right" aria-hidden="true" width="18" height="18"></i>
+              </button>
+            </div>
+
+            <div class="field-stack">
+              <div class="field-group">
+                <label class="field-label" for="input-val-b">Target Value (Two-Way Input B)</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="input-val-b"
+                  class="carbon-input carbon-input-mono"
+                  value="1.0135"
+                  oninput="handleInputB(this.value)"
+                  autocomplete="off"
+                >
+                <p class="field-error" id="error-val-b" role="alert"></p>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="select-unit-b">Target Unit</label>
+                <select id="select-unit-b" class="carbon-select" onchange="handleUnitChange('b')"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Precision, Scientific Notation & Manual Log -->
+          <div class="controls-strip">
+            <div class="controls-left">
+              <div class="precision-group">
+                <label class="field-label" for="select-precision">Decimal Precision</label>
+                <select id="select-precision" class="carbon-select carbon-select-compact" onchange="handlePrecisionChange(this.value)">
+                  <option value="auto" selected>Auto (Adaptive)</option>
+                  <option value="2">2 decimals</option>
+                  <option value="4">4 decimals</option>
+                  <option value="6">6 decimals</option>
+                  <option value="8">8 decimals</option>
+                </select>
+              </div>
+              <div class="precision-group">
+                <span class="field-label">Notation</span>
+                <button type="button" id="btn-sci-toggle" class="toggle-btn" aria-pressed="false" onclick="toggleScientificNotation()">
+                  <i data-lucide="superscript" aria-hidden="true" width="15" height="15"></i>
+                  <span>Sci Notation (1.0e+5)</span>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="logCurrentConversion(true)">
+              <i data-lucide="bookmark-plus" aria-hidden="true" width="15" height="15"></i>
+              <span>Log to Ledger</span>
+            </button>
+          </div>
+
+          <!-- Engineering Benchmark Presets -->
+          <div class="presets-section">
+            <div class="mono-label">Benchmark Presets · Click to Load</div>
+            <div class="preset-row" id="preset-row"></div>
+          </div>
+
+          <!-- Shareable Calculation Snippet -->
+          <div class="layer-nested snippet-box">
+            <div>
+              <div class="mono-label">Shareable Report Snippet</div>
+              <p class="snippet-code" id="share-snippet-text">14.7 psi = 1.0135 bar = 101,352.93 Pa = 1.0003 atm</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="copyShareSnippet()">
+              <i data-lucide="clipboard-check" aria-hidden="true" width="15" height="15"></i>
+              <span>Copy Snippet</span>
+            </button>
+          </div>
+
+          <!-- Exact Dimensional Transfer Note -->
+          <div class="formula-bar">
+            <span class="mono-label">Transfer Function</span>
+            <span class="formula-expr" id="transfer-formula-text">1 psi = 0.0689476 bar (via SI Pascal)</span>
+          </div>
+
+          <!-- Currency Offline Basis Note (Visible only on Currency domain) -->
+          <div class="fx-notice" id="currency-fx-notice" hidden>
+            <i data-lucide="info" aria-hidden="true" width="16" height="16"></i>
+            <span>Offline reference FX baseline (USD base, Nov 2026 calibration). Ideal for deterministic cost estimation without external network calls.</span>
+          </div>
+        </section>
+
+        <!-- Right Side Panel: All-Units Matrix + Persistent Audit Ledger -->
+        <aside class="side-stack">
+          <!-- Simultaneous All-Units Matrix -->
+          <section class="layer" aria-labelledby="matrix-heading">
+            <div class="panel-header">
+              <div>
+                <div class="mono-label" id="matrix-heading">Simultaneous Domain Matrix</div>
+                <p class="helper-text">Click any row to set Target Unit B</p>
+              </div>
+              <span class="tag-pill tag-neutral" id="matrix-source-badge">14.7 psi</span>
+            </div>
+            <div class="matrix-list" id="all-units-matrix"></div>
+          </section>
+
+          <!-- Calculation History & Audit Ledger -->
+          <section class="layer" aria-labelledby="ledger-heading">
+            <div class="panel-header">
+              <div>
+                <div class="mono-label" id="ledger-heading">Calculation History &amp; Audit Ledger</div>
+                <p class="helper-text"><span id="ledger-count">0</span> recorded equations · Auto-logs on input pause</p>
+              </div>
+            </div>
+
+            <div class="ledger-controls">
+              <div class="field-group">
+                <label class="field-label" for="ledger-filter-domain">Filter Domain</label>
+                <select id="ledger-filter-domain" class="carbon-select carbon-select-compact" onchange="renderLedger()">
+                  <option value="all">All Domains</option>
+                  <option value="length">Length</option>
+                  <option value="mass">Weight / Mass</option>
+                  <option value="temperature">Temperature</option>
+                  <option value="pressure">Pressure</option>
+                  <option value="energy">Energy</option>
+                  <option value="currency">Currency</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="ledger-search">Search Equations</label>
+                <input type="text" id="ledger-search" class="carbon-input" style="min-height:40px;" placeholder="e.g. psi, bar, 98.6" oninput="renderLedger()">
+              </div>
+            </div>
+
+            <div class="ledger-actions">
+              <button type="button" class="btn-inline" onclick="exportLedgerCSV()">
+                <i data-lucide="download" aria-hidden="true" width="14" height="14"></i>
+                <span>Export CSV</span>
+              </button>
+              <button type="button" class="btn-inline" onclick="loadSampleLogs()">
+                <i data-lucide="database" aria-hidden="true" width="14" height="14"></i>
+                <span>Load 15 Sample Logs</span>
+              </button>
+              <button type="button" class="btn-inline btn-inline-danger" id="btn-clear-ledger" onclick="clearLedger(this)">
+                <i data-lucide="trash-2" aria-hidden="true" width="14" height="14"></i>
+                <span>Clear Ledger</span>
+              </button>
+            </div>
+
+            <div id="ledger-container"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Modules 1-2: Static Quick-Reference Engineering Tables -->
+    <section id="reference-section" class="section-block" aria-labelledby="ref-heading">
+      <div class="section-head-row">
+        <div>
+          <div class="mono-label">Modules 1–2 · Dimensional Standards &amp; Lookup</div>
+          <h2 class="headline-section" id="ref-heading">Quick-Reference <strong>Engineering Tables</strong></h2>
+        </div>
+        <p class="helper-text">Standard scientific constants, SI base equivalents, and exact conversion multipliers across 47 units.</p>
+      </div>
+
+      <!-- Standard Benchmark Constants Grid (CSS Grid Auto-Fit) -->
+      <div class="card-grid" id="constants-grid"></div>
+
+      <!-- Filter Toolbar for Full Reference Table -->
+      <div class="ref-toolbar">
+        <div>
+          <div class="mono-label">Filter Reference Matrix</div>
+          <div class="ref-pills" id="ref-domain-pills" style="margin-top: var(--space-xs);"></div>
+        </div>
+        <div class="field-group" style="min-width: 240px;">
+          <label class="field-label" for="ref-search">Search Unit or Symbol</label>
+          <input type="text" id="ref-search" class="carbon-input" placeholder="e.g. Pascal, kWh, lb" oninput="renderReferenceTable()">
+        </div>
+      </div>
+
+      <!-- Responsive Scrollable Table with Sticky First Column -->
+      <div class="table-scroll-wrap" role="region" aria-label="Unit conversion constants table" tabindex="0">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th scope="col" class="sticky-col">Unit Name</th>
+              <th scope="col">Symbol</th>
+              <th scope="col">Domain</th>
+              <th scope="col">SI Base</th>
+              <th scope="col" class="num-col">Factor / Transfer Rule</th>
+              <th scope="col">Engineering Notes</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="reference-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Stretch Feature: Custom User Formula Builder -->
+    <section id="custom-lab-section" class="section-block" aria-labelledby="custom-lab-heading">
+      <div class="section-head-row">
+        <div>
+          <div class="mono-label">Custom Dimensional Lab · Persistent Equations</div>
+          <h2 class="headline-section" id="custom-lab-heading">Custom <strong>Formula Builder</strong></h2>
+        </div>
+        <p class="helper-text">Define linear engineering transfers (<span style="font-family:var(--font-label);">y = m·x + b</span>) for flow rates, gauge pressure, or thermal scaling.</p>
+      </div>
+
+      <div class="custom-lab-grid">
+        <!-- Create Formula Form -->
+        <form class="layer" onsubmit="saveCustomFormula(event)">
+          <h3 class="subhead" style="margin-bottom: var(--space-md);">Define New Conversion</h3>
+          <div class="custom-form-grid">
+            <div class="field-group custom-span-2">
+              <label class="field-label" for="cf-name">Formula Name</label>
+              <input type="text" id="cf-name" class="carbon-input" placeholder="e.g. Volumetric Flow Rate" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-from">Input Unit Label</label>
+              <input type="text" id="cf-from" class="carbon-input" placeholder="e.g. L/min" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-to">Output Unit Label</label>
+              <input type="text" id="cf-to" class="carbon-input" placeholder="e.g. m³/h" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-slope">Multiplier (m)</label>
+              <input type="number" step="any" id="cf-slope" class="carbon-input carbon-input-mono" value="0.06" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cf-offset">Offset (b)</label>
+              <input type="number" step="any" id="cf-offset" class="carbon-input carbon-input-mono" value="0" required>
+            </div>
+          </div>
+          <p class="field-error" id="cf-error" role="alert" style="margin-top: var(--space-xs);"></p>
+          <div style="margin-top: var(--space-md); display: flex; gap: var(--space-sm); align-items: center;">
+            <button type="submit" class="btn btn-primary btn-compact">
+              <i data-lucide="plus" aria-hidden="true" width="15" height="15"></i>
+              <span>Save Formula</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Saved Custom Formulas Evaluator -->
+        <div class="layer">
+          <div class="panel-header">
+            <div>
+              <div class="mono-label">Saved Custom Equations</div>
+              <p class="helper-text">Test any custom transfer formula live in real time</p>
+            </div>
+          </div>
+          <div id="custom-formulas-list" style="display: grid; gap: var(--space-md);"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>UnitVerse: Engineering Unit Converter Suite · Offline Dimensional Reference &amp; Calculation Workbench</span>
+      <span class="mono-label">SI 2019 Redefinition Constants · IEEE-754 Precision Mitigated</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true" width="18" height="18" id="toast-icon"></i>
+    <span id="toast-message">Copied to clipboard</span>
+  </div>
+
+  <api-shim></api-shim>
+  <script src="js/engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

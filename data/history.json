@@ -1,0 +1,56 @@
+[
+  {
+    "id": "smp-1",
+    "ts": "2026-11-19 09:04",
+    "domain": "pressure",
+    "valA": 14.7,
+    "unitA": "psi",
+    "unitB": "bar",
+    "snippet": "14.7 psi = 1.0135 bar = 101,352.93 Pa"
+  },
+  {
+    "id": "smp-2",
+    "ts": "2026-11-19 09:07",
+    "domain": "temperature",
+    "valA": 98.6,
+    "unitA": "F",
+    "unitB": "C",
+    "snippet": "98.6 \u00b0F = 37 \u00b0C = 310.15 K"
+  },
+  {
+    "id": "smp-3",
+    "ts": "2026-11-19 09:11",
+    "domain": "pressure",
+    "valA": 14.5,
+    "unitA": "psi",
+    "unitB": "bar",
+    "snippet": "14.5 psi = 0.9997 bar = 99,973.98 Pa"
+  },
+  {
+    "id": "smp-4",
+    "ts": "2026-11-19 09:15",
+    "domain": "energy",
+    "valA": 1,
+    "unitA": "kWh",
+    "unitB": "MJ",
+    "snippet": "1 kWh = 3.6 MJ = 3,600,000 J"
+  },
+  {
+    "id": "smp-5",
+    "ts": "2026-11-19 09:20",
+    "domain": "length",
+    "valA": 1,
+    "unitA": "mi",
+    "unitB": "km",
+    "snippet": "1 mi = 1.6093 km = 1,609.344 m"
+  },
+  {
+    "id": "smp-6",
+    "ts": "2026-11-19 09:24",
+    "domain": "mass",
+    "valA": 50,
+    "unitA": "kg",
+    "unitB": "lb",
+    "snippet": "50 kg = 110.2311 lb = 1,763.6981 oz"
+  }
+]
